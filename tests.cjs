@@ -1,0 +1,36 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const E=require('./engine.js');
+const data=E.validate(JSON.parse(fs.readFileSync(__dirname+'/courses.json','utf8')));
+const state=(values={})=>({...structuredClone(E.DEFAULT),themes:['data'],...values});
+const results=s=>{const r=E.rank(data,s);return [...r.suggested,...r.check];};
+assert.equal(data.length,24);
+for(const lang of ['English','Italian'])assert(results(state({lang})).every(x=>x.c.language===lang));
+for(const sem of ['autumn','spring'])assert(results(state({sem})).every(x=>x.c.semester===sem));
+assert(results(state({light:true})).every(x=>x.c.ects<10));
+assert(results(state({sem:'spring',strictSemester:false})).some(x=>x.c.semester==='autumn'&&x.r.penalty===2));
+const foundation=data.find(c=>c.code==='056889');
+let r=E.score(foundation,state({themes:['foundations'],level:'start'}));
+assert.equal(r.readiness,'check');assert(r.missing.includes('logic'));assert(r.neg.some(x=>x.includes('Background to check')));
+r=E.score(foundation,state({themes:['foundations'],background:['coding','sql','stats','logic']}));assert.equal(r.readiness,'suggest');
+const nlp=data.find(c=>c.code==='088946');assert.equal(E.score(nlp,state({themes:['llm']})).readiness,'suggest');
+assert(E.score(nlp,state({themes:['llm']})).recommended.includes('ml'));
+assert.equal(E.score(data.find(c=>c.code==='065224'),state({themes:['llm']})).readiness,'check');
+const synthetic={...foundation,themes:['foundations'],difficulty:3,practical:3,programming:3};
+assert.equal(E.score(synthetic,state({themes:['foundations'],level:'some'})).s,12);
+for(const demo of Object.values(E.DEMOS))for(const x of results(demo))assert(x.r.s>=0&&x.r.s<=12);
+for(const sem of ['any','autumn','spring'])for(const lang of ['any','English','Italian'])for(const level of ['start','some','adv']){
+ const s=state({sem,lang,level});const r=E.rank(data,s);assert.equal(r.suggested.length+r.check.length+r.excluded.length,data.length);
+ for(const x of r.excluded)assert(x.r.out.length>0);
+}
+assert.equal(results(state({themes:['vision'],lang:'Italian'})).length,0);
+assert.throws(()=>E.validate([...data,data[0]]));
+assert.throws(()=>E.validate([{...data[0],url:'javascript:alert(1)'}]));
+const html=fs.readFileSync(__dirname+'/index.html','utf8');
+const embedded=JSON.parse(html.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+assert.deepEqual(embedded,data);assert(!/%%[A-Z]+%%/.test(html));assert(!html.includes('fonts.googleapis.com'));
+const dia=data.find(c=>c.code==='052557');assert.equal(E.score(dia,state({level:'start'})).readiness,'check');assert.equal(E.score(dia,state({level:'adv',background:['ml']})).readiness,'suggest');
+for(const x of E.rank(data,E.DEMOS.beginner).suggested)assert(x.c.difficulty-2<2);
+assert(data.filter(c=>c.detailsUrl).length>=21);assert(data.every(c=>!c.detailsUrl||c.detailsUrl.startsWith('https://')));
+assert(html.includes('id="view-catalogue"')&&html.includes('id="catBody"'));
+console.log('PASS: catalogue view, course detail links, too-demanding courses moved to Check first, language, semester, ECTS, background, advisory prerequisites, unknown data, score bounds, no-match, import validation, embedded-source consistency.');

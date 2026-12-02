@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDUPlaylist — AI &amp; Data</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+
+/* Layout: questionnaire column on the left, the generated playlist on the right; stacks to one column on phones. */
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:22px}
+.brand{display:flex;flex-direction:column;gap:6px;min-width:0}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.01em;line-height:1.1}
+h1 span{color:var(--accent)}
+.lede{color:var(--muted);max-width:62ch;margin:0}
+.privacy{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.privacy b{color:var(--ink);font-weight:600}
+
+.demo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:18px}
+.demo .lbl{font-size:13px;color:var(--muted);margin-right:4px}
+.demo button{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.demo button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+form.q{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:18px}
+@media (min-width:861px){form.q{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+legend{font-family:var(--f-display);font-weight:600;font-size:15px;padding:0;margin-bottom:8px;display:flex;gap:8px;align-items:baseline}
+legend .n{font-family:var(--f-mono);font-size:11px;color:var(--muted);font-weight:400}
+.hint{font-size:12.5px;color:var(--muted);margin:-4px 0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13.5px;background:var(--surface);transition:background .12s,border-color .12s}
+.chip input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{position:relative;text-align:center;font-size:13px;line-height:1.25;border-left:1px solid var(--line);cursor:pointer}
+.seg label:first-child{border-left:0}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:8px 6px}
+.seg input:checked+span{background:var(--accent-soft);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+.seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:-2px}
+.toggle{display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}
+.toggle input{width:16px;height:16px;accent-color:var(--accent)}
+.reset{align-self:flex-start;font:500 13px var(--f-body);background:none;border:0;color:var(--accent);padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+.results{display:flex;flex-direction:column;gap:14px;min-width:0}
+.rhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+.rhead h2{font-size:22px}
+.rhead .sum{color:var(--muted);font-size:13.5px}
+.order{display:flex;gap:4px;background:var(--sunken);border-radius:8px;padding:3px}
+.order button{font:500 12.5px var(--f-body);border:0;background:transparent;color:var(--muted);padding:5px 10px;border-radius:6px;cursor:pointer}
+.order button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.pathnote{font-size:13px;color:var(--muted);margin:-4px 0 0}
+
+ol.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 14px;padding:16px 16px 14px 12px}
+.rank{font-family:var(--f-mono);font-size:22px;color:var(--muted);text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}
+.card:first-child .rank{color:var(--accent)}
+.ctop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;align-items:baseline}
+.ctop h3{font-size:17.5px;font-weight:600;line-height:1.25}
+.meta{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}
+.match{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.bar{width:84px;height:6px;border-radius:3px;background:var(--sunken);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.why{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:13.5px}
+.why li{display:flex;gap:8px;align-items:flex-start}
+.why .ic{flex:0 0 16px;font-weight:700;text-align:center}
+.why .pos .ic{color:var(--good)}
+.why .neg .ic{color:var(--warn)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--sunken);color:var(--muted)}
+.tag.hit{background:var(--accent-soft);color:var(--ink)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.badge{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:5px;letter-spacing:.01em}
+.badge.ok{background:var(--good-soft);color:var(--good)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+details.more{margin-top:10px;font-size:13.5px}
+details.more summary{cursor:pointer;color:var(--accent);font-weight:500;width:max-content;max-width:100%}
+.dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:10px 0 0}
+.dl dt{color:var(--muted)}
+.dl dd{margin:0}
+.scales{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media (max-width:520px){.scales{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.scale{background:var(--sunken);border-radius:8px;padding:8px 10px}
+.scale .k{font-size:11.5px;color:var(--muted)}
+.dots{display:flex;gap:3px;margin-top:4px}
+.dots i{width:12px;height:6px;border-radius:2px;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.est{font-size:12px;color:var(--muted);margin-top:6px}
+.go{display:inline-block;margin-top:12px;font-weight:600;font-size:13.5px;text-decoration:none}
+.go:hover{text-decoration:underline}
+
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:22px;color:var(--muted)}
+.hidden-list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;font-size:13.5px}
+.hidden-list summary{cursor:pointer;font-weight:500}
+.hidden-list ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+.hidden-list li b{color:var(--ink);font-weight:500}
+
+section.how{margin-top:36px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:1px solid var(--line);padding-top:24px}
+@media (max-width:860px){section.how{grid-template-columns:minmax(0,1fr)}}
+section.how h3{font-size:16px;margin-bottom:6px}
+section.how p,section.how li{font-size:13.5px;color:var(--muted)}
+section.how p{margin:0 0 8px}
+section.how ul{margin:0;padding-left:18px}
+section.how code{font-family:var(--f-mono);font-size:12px;background:var(--sunken);padding:1px 5px;border-radius:4px;color:var(--ink)}
+footer{margin-top:28px;font-size:12.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+li.side{list-style:none;margin-top:6px}
+li.side span{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dur{font-family:var(--f-mono);font-size:13px;color:var(--muted);margin-right:6px}
+.ctop .match{gap:8px}
+
+/* Layout: clean institutional page in the spirit of polimi.it: white space, navy type, electric blue with a blue-to-sky gradient, pill buttons and a blue band with soft circles. */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --sunken:#EEF1FA; --ink:#15214A; --muted:#56617F; --line:#DEE3F0;
+  --accent:#3044D8; --accent-soft:#E7EAFD; --on-accent:#FFFFFF; --sky:#74A8FF;
+  --good:#1D7A4C; --good-soft:#E0F3E8; --warn:#9C5800; --warn-soft:#FCEED8;
+  --f-display:"Manrope","Inter",system-ui,sans-serif; --f-body:"Manrope","Inter",system-ui,sans-serif; --f-mono:"Manrope","Inter",system-ui,sans-serif;
+  --r:16px; color-scheme:light;
+}
+body{background:var(--bg);font-size:15.5px}
+header.top{background:linear-gradient(180deg,#F1F3F9,#FFFFFF);border-radius:20px;padding:28px 24px 26px;margin-bottom:24px}
+h1{font-size:clamp(38px,6vw,68px);font-weight:800;letter-spacing:-.035em;line-height:1.02}
+h1 span{background:linear-gradient(90deg,var(--accent) 10%,var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{font-weight:700;letter-spacing:.02em;text-transform:none;color:var(--accent);font-size:14px}
+.lede{font-size:17px;color:var(--ink);opacity:.85}
+.demo button{border:1.5px solid var(--accent);color:var(--accent);font-weight:700;padding:8px 16px}
+.demo button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+form.q{border-radius:20px;box-shadow:0 12px 34px rgba(21,33,74,.07)}
+legend{font-weight:800;font-size:16px}
+legend .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:800}
+.chip span{border-radius:999px;padding:7px 13px}
+.seg{border-radius:999px;border:1.5px solid var(--line)}
+.seg label{border:0}
+.seg input:checked+span{background:var(--accent);color:var(--on-accent);box-shadow:none;border-radius:999px}
+.seg span{padding:9px 6px}
+.rhead h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.order{border-radius:999px;padding:4px}
+.order button{border-radius:999px;font-weight:700}
+.card{border-radius:18px;padding:20px 20px 18px 14px;transition:box-shadow .15s}
+.card:hover{box-shadow:0 12px 34px rgba(21,33,74,.08)}
+.rank{font-family:var(--f-display);font-weight:800;font-size:26px;color:var(--line)}
+.card:first-child .rank,li.side+.card .rank{color:var(--accent)}
+.ctop h3{font-weight:800;font-size:19px;letter-spacing:-.01em}
+.meta{font-weight:600}
+.bar i{background:linear-gradient(90deg,var(--accent),var(--sky))}
+.tag{border-radius:999px}
+.go{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:var(--on-accent);padding:9px 10px 9px 18px;border-radius:999px;font-weight:700}
+.go:hover{text-decoration:none;filter:brightness(1.08)}
+li.side span{font-weight:800;font-size:15px;letter-spacing:0;text-transform:none;color:var(--accent)}
+.hidden-list{border-radius:16px}
+section.how{border-top:0;border-radius:24px;padding:32px 28px;color:#FFFFFF;background:
+  radial-gradient(circle at 8% 125%,rgba(255,255,255,.17) 0 36%,transparent 36.3%),
+  radial-gradient(circle at 96% -25%,rgba(255,255,255,.13) 0 30%,transparent 30.3%),var(--accent)}
+section.how h3{color:#FFFFFF;font-weight:800;font-size:18px}
+section.how p,section.how li{color:rgba(255,255,255,.88)}
+section.how b{color:#FFFFFF}
+section.how code{background:rgba(255,255,255,.16);color:#FFFFFF}
+
+/* Updated interaction and compact mobile layout. Uses local system fonts only. */
+:root{--f-body:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--f-display:var(--f-body);--f-mono:var(--f-body)}
+.background{border-top:1px solid var(--line);padding-top:10px;margin-top:5px;font-size:13px}
+.background summary{cursor:pointer;font-weight:650;color:var(--accent)}
+.background .hint{margin:9px 0}.background .chips{margin-top:8px}
+.resultnote{font-size:13px;color:var(--muted);margin:0 0 2px;max-width:75ch}
+#checkSection h2{font-size:23px;margin:18px 0 8px}#checkSection .resultnote{margin-bottom:12px}
+.neutral{background:var(--sunken);color:var(--muted)}
+.importLabel{display:block;font-weight:650;margin-top:10px}input[type=file]{display:block;width:100%;max-width:100%;font:inherit;font-size:12px;margin-top:8px}input[type=file]::file-selector-button{background:white;color:#15214a;border:0;border-radius:6px;padding:7px 9px;margin-right:8px;cursor:pointer}
+#dataMessage{margin-top:9px;overflow-wrap:anywhere}.dl dd,.tag,.badge{overflow-wrap:anywhere}.dl{grid-template-columns:minmax(70px,max-content) minmax(0,1fr)}
+@media(min-width:861px){form.q{position:static}}
+@media(max-width:520px){.wrap{padding-top:12px}header.top{padding:22px 16px}.eyebrow{font-size:12px}h1{font-size:38px}.lede{font-size:16px}.card{grid-template-columns:24px minmax(0,1fr);gap:9px;padding:16px 12px}.rank{font-size:19px}.ctop h3{font-size:17px}.dl{grid-template-columns:1fr}.dl dt{margin-top:7px}.match{white-space:normal}.bar{width:60px}.seg span{font-size:12px}section.how{padding:24px 18px}}
+
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px}.links .go{margin-top:0}
+.go2{font-size:13.5px;font-weight:600;color:var(--accent)}
+.linkhint{font-size:12px;color:var(--muted);margin:6px 0 0}
+
+.nolink{font-size:13.5px;font-weight:600;color:var(--muted)}
+
+.go.off{background:var(--sunken);color:var(--muted);cursor:default}
+
+/* header: one column, privacy note as a quiet chip under the intro */
+header.top{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:14px}
+.privacy{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px}
+.maint{margin-top:18px;font-size:13px;color:var(--muted)}
+.maint summary{cursor:pointer;font-weight:600}
+.maint p{max-width:70ch}
+.maint code{font-size:12px;background:var(--sunken);padding:1px 5px;border-radius:4px}
+.maint input[type=file]::file-selector-button{background:var(--sunken);color:var(--ink)}
+
+.credits{margin:0 0 6px;color:var(--ink)}
+.credits a{color:var(--accent);overflow-wrap:anywhere}
+
+.desc{margin:12px 0 4px;background:var(--accent-soft);border-radius:14px;padding:10px 14px 12px;max-width:72ch;position:relative}
+.desc::before{content:"";position:absolute;left:22px;top:-6px;width:12px;height:12px;background:var(--accent-soft);transform:rotate(45deg);border-radius:2px}
+.desc-lbl{display:block;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--accent);margin-bottom:3px;position:relative}
+.desc p{margin:0;font-size:14px;line-height:1.5;color:var(--ink);position:relative}
+.outc{margin:0;padding-left:18px}
+
+/* tabs + catalogue */
+.tabs{display:inline-flex;gap:4px;background:var(--sunken);border-radius:999px;padding:4px;margin:0 0 18px}
+.tabs button{font:inherit;font-weight:700;font-size:14px;border:0;background:transparent;color:var(--muted);padding:8px 18px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(21,33,74,.12)}
+.tabs .count{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;margin-left:4px}
+.cathead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin-bottom:12px}
+.cathead h2{font-size:24px}
+.catsearch{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.catsearch input{font:inherit;font-size:14px;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;min-width:0;width:260px;max-width:100%;background:var(--surface);color:var(--ink)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+table.cat{width:100%;border-collapse:collapse;font-size:13.5px;min-width:860px}
+table.cat th{text-align:left;font-size:12px;letter-spacing:.02em;color:var(--muted);padding:12px 12px;border-bottom:1px solid var(--line);background:var(--sunken);position:sticky;top:0}
+table.cat td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.cat .num{font-variant-numeric:tabular-nums}
+tr.crow{cursor:pointer}
+tr.crow:hover,tr.crow.open{background:var(--sunken)}
+tr.crow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ccode{font-size:12px;color:var(--muted)}
+table.cat .tag{display:inline-block;margin:0 4px 4px 0}
+.clinks{white-space:nowrap}.clinks a{font-weight:700;color:var(--accent);margin-right:10px}
+tr.cdesc td{background:var(--sunken);padding-top:4px}
+tr.cdesc .desc{background:var(--surface);margin-top:0}
+.cmeta{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+#view-catalogue .maint{margin-top:22px}
+table.cat .badge{white-space:nowrap}
+/* catalogue: PoliMi-style blue table */
+.tablewrap{border:0;box-shadow:0 10px 30px rgba(21,33,74,.08)}
+table.cat th{background:var(--accent);color:#fff;border-bottom:0;font-weight:700;font-size:12.5px}
+table.cat tbody tr.crow:nth-of-type(4n+1),table.cat tbody tr.crow:nth-of-type(odd){background:var(--surface)}
+table.cat tbody tr.crow.zebra{background:#F3F5FD}
+table.cat td{border-bottom:1px solid #E3E7F6}
+table.cat td b{color:var(--ink)}
+table.cat .tag{background:var(--accent-soft);color:var(--accent);font-weight:600}
+tr.crow:hover{background:#E9EDFC!important}
+tr.crow.open{background:#E9EDFC!important;box-shadow:inset 4px 0 0 var(--accent)}
+tr.cdesc td{background:#E9EDFC;box-shadow:inset 4px 0 0 var(--accent)}
+.clinks a{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-size:12px;margin:0 6px 4px 0}
+.clinks a+a{background:transparent;color:var(--accent);border:1.5px solid var(--accent);padding:2.5px 9px}
+.cathead h2{color:var(--ink)}
+.catsearch input{border-color:var(--accent-soft)}
+.catsearch input:focus{border-color:var(--accent);outline:none}
+table.cat .tag{white-space:nowrap}
+
+.maint .steps{margin:6px 0 10px;padding-left:20px;max-width:70ch}
+.maint .steps li{margin:4px 0}
+.maint .steps b{color:var(--ink)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="eyebrow">EDUPlaylist · PoliMi student prototype · 2026/27</div>
+      <h1>Find your <span>AI &amp; Data</span><br>course playlist</h1>
+      <p class="lede">Tell us what you want to learn and what you already know. Explore course suggestions with clear reasons and preparation notes.</p>
+    </div>
+    <p class="privacy">Your answers stay in this tab. Nothing is saved or sent.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Views"><button type="button" role="tab" id="tab-find" data-view="find" aria-selected="true">Find courses</button><button type="button" role="tab" id="tab-catalogue" data-view="catalogue" aria-selected="false">Course catalogue <span class="count" id="catCount"></span></button></nav>
+  <div id="view-find" role="tabpanel" aria-labelledby="tab-find">
+  <div class="demo" role="group" aria-label="Example student profiles">
+    <span class="lbl">Try an example:</span>
+    <button type="button" data-demo="beginner">Curious beginner</button>
+    <button type="button" data-demo="theory">Theory-minded ML student</button>
+    <button type="button" data-demo="handson">Hands-on, autumn only</button>
+  </div>
+  <div class="grid">
+    <form class="q" id="q" aria-label="Your learning preferences">
+      <fieldset><legend><span class="n">1</span>What do you want to learn?</legend><p class="hint">Select one or more areas. Courses must match at least one.</p><div class="chips" id="themes"></div></fieldset>
+      <fieldset><legend><span class="n">2</span>Where are you starting from?</legend><div class="seg" id="level"></div>
+        <details class="background"><summary>Which foundations have you studied?</summary><p class="hint">Select topics you have studied or used. Unselected topics are treated as unconfirmed. These checks are indicative, not admission decisions.</p><div class="chips" id="background"></div></details>
+      </fieldset>
+      <fieldset><legend><span class="n">3</span>How do you like to learn?</legend><div class="seg" id="style"></div></fieldset>
+      <fieldset><legend><span class="n">4</span>How much coding?</legend><div class="seg" id="coding"></div></fieldset>
+      <fieldset><legend><span class="n">5</span>Teaching language</legend><p class="hint">A requirement: other teaching languages are excluded.</p><div class="seg" id="lang"></div></fieldset>
+      <fieldset><legend><span class="n">6</span>When and how much time?</legend><div class="seg" id="sem"></div>
+        <label class="toggle"><input type="checkbox" id="strictSemester"> Only this semester</label><p class="hint">Uncheck to include other semesters with fewer match points.</p>
+        <label class="toggle"><input type="checkbox" id="light"> Under 10 ECTS only</label><p class="hint">Applies to each course, not the total playlist.</p>
+      </fieldset>
+      <button type="button" class="reset" id="reset">Reset preferences</button>
+    </form>
+    <section class="results" aria-labelledby="rtitle">
+      <div class="rhead"><div><h2 id="rtitle">Your course suggestions</h2><div class="sum" id="rsum" role="status" aria-live="polite"></div></div>
+        <div class="order" role="group" aria-label="Result ordering"><button type="button" data-order="match">Best match</button><button type="button" data-order="semester">By semester</button></div>
+      </div>
+      <p class="pathnote" id="pathnote" hidden>Courses grouped by semester, then estimated difficulty. This is not a prerequisite-validated learning path.</p>
+      <p class="resultnote">Match points express our rules, not a probability. Programme access and enrolment must be checked on the official course page.</p>
+      <ol class="list" id="list"></ol>
+      <section id="checkSection" hidden aria-labelledby="checkTitle"><h2 id="checkTitle">Check first</h2><p class="resultnote">These courses match your interests, but some expected background is unconfirmed or prerequisites are unpublished. Review the preparation notes before choosing.</p><ol class="list" id="checkList"></ol></section>
+      <details class="hidden-list" id="hiddenWrap" hidden><summary id="hiddenSum"></summary><ul id="hiddenList"></ul></details>
+    </section>
+  </div>
+  </div>
+  <div id="view-catalogue" role="tabpanel" aria-labelledby="tab-catalogue" hidden>
+    <div class="cathead"><div><h2>All courses in the catalogue</h2><p class="resultnote">Every course the tool can recommend, with its official facts, our short description and data status. Click a row to see the description.</p></div>
+      <label class="catsearch"><span>Search</span><input type="search" id="catSearch" placeholder="Title, code or topic"></label></div>
+    <div class="tablewrap"><table class="cat"><thead><tr><th>Course</th><th>Topics</th><th>Semester</th><th>ECTS</th><th>Level</th><th>Language</th><th>Status</th><th>Links</th></tr></thead><tbody id="catBody"></tbody></table></div>
+    <details class="maint"><summary>For maintainers: update the course catalogue</summary>
+      <p>All course information is stored in <code>courses.json</code>, in the same folder as this page. To update the catalogue:</p>
+      <ol class="steps">
+        <li><b>Edit</b> <code>courses.json</code>, for example to add a course or update a description.</li>
+        <li><b>Preview</b> the change by choosing the edited file below. The page shows the new data until you close this tab. Nothing is saved.</li>
+        <li><b>Publish</b> by running <code>node build.mjs</code> in the project folder. This rebuilds this page with the new data (requires Node.js).</li>
+      </ol>
+      <label class="importLabel" for="importData">Preview an updated courses.json</label><input type="file" id="importData" accept=".json,application/json"><p id="dataMessage" role="status" aria-live="polite"></p></details>
+  </div>
+  <section class="how" aria-label="Method and sources">
+    <div><h3>How matching works</h3><p>Topics contribute up to 6 points. Estimated level, practical orientation and coding each contribute up to 2. Scores range from 0 to 12.</p><p>Language and selected workload limits are requirements. Semester is a requirement unless you allow alternatives; another semester then costs 2 points.</p><p>Missing expected foundations, or a course that is much more demanding than your starting point, move it to “Check first”. Recommended preparation adds a note. See each course's score breakdown for the calculation.</p></div>
+    <div><h3>Course data and estimates</h3><p>Our catalogue contains 24 courses, checked against the public PoliMi course pages in December 2026: 20 fully verified for 2026/27, one with the 2025/26 description and three new courses with only a short description so far.</p><p>Difficulty, math, coding, practical orientation and background mappings are team interpretations. They are kept separate from the official course information on each card. Course descriptions and learning outcomes are short summaries of the official course pages.</p></div>
+    <div><h3>Good to know</h3><p>Suggestions show courses that may fit your goals. They do not guarantee learning outcomes, and they do not check programme access, enrolment or timetable clashes. Always read the official course page before planning your study plan.</p><p>Your answers stay in this browser tab. Nothing is saved or sent.</p></div>
+  </section>
+  <footer><p class="credits">Made by <b>Inés Sierra Arias</b> (<a href="mailto:ines.sierra@mail.polimi.it">ines.sierra@mail.polimi.it</a>) and <b>Nils Carlén</b> (<a href="mailto:nilsmartin.carlen@mail.polimi.it">nilsmartin.carlen@mail.polimi.it</a>). Questions and feedback are welcome.</p>Student prototype for Creativity, Science and Innovation · Project 4, Track 3. Not an official Politecnico di Milano service. Suggestions do not establish eligibility or guarantee learning outcomes.</footer>
+</main>
+<noscript><p>This course matcher needs JavaScript enabled. The course catalogue is also provided separately as JSON.</p></noscript>
+<script id="data" type="application/json">[{"code":"056889","title":"Foundations of Artificial Intelligence","ects":5,"semester":"autumn","level":"both","language":"English","difficulty":3,"math":3,"programming":1,"practical":1,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=056889&idRiga=346018&k_cf=225&k_corso_la=557&k_indir=MMI&lang=EN&semestre=1&idGruppo=5704","themes":["foundations"],"skills":["search","game trees","constraint satisfaction","logic & SAT","planning","reasoning under uncertainty","overview of ML & deep learning","philosophy of AI"],"prereq":"Programming, databases, probability and propositional logic","format":"Lectures only","exam":"Written exam (oral if requested)","note":"Also open to 3rd-year bachelor students in Ingegneria Informatica.","programme":"Master (CSE, Biomedical, Telecom and more) and bachelor Ingegneria Informatica","matchingBackground":{"expected":["coding","sql","stats","logic"],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=888750&lang=EN&__pj0=0&__pj1=f7c19b64c823ea8267abc6790fd84e70","description":"Introduces the basic problems, models and techniques of artificial intelligence and how to model and solve specific AI problems, with a look at the history and philosophical issues of the field.","outcomes":["Analyse and model problems with different AI approaches","Design problem-solving techniques as instances of general classes","Evaluate the complexity of modelling and problem-solving techniques"]},{"code":"058324","title":"Machine Learning (Management Engineering)","ects":5,"semester":"autumn","level":"master","language":"English","difficulty":3,"math":3,"programming":2,"practical":2,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=058324&idRiga=343146&k_cf=225&k_corso_la=552&k_indir=SC&lang=EN&semestre=1&idGruppo=5622","themes":["ml","data"],"skills":["exploratory data analysis","PCA","classification","regression","model evaluation","decision trees","neural networks","SVM","clustering","Python (scikit-learn, Keras)"],"prereq":"Probability, linear algebra, calculus, some programming","format":"84% lectures, 16% interactive","exam":"Written exam","note":"Applied, business-oriented ML (Management Engineering). Pick 097683 for the technical version.","programme":"Master Management Engineering","matchingBackground":{"expected":["stats","math","coding"],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=890312&lang=EN&__pj0=0&__pj1=69cd16facad54c90ad8896291a7d18f3","description":"An overview of machine learning and pattern recognition techniques and algorithms, covering the core ideas behind modern methods.","outcomes":["Understand the fundamental challenges of ML (data, model selection, model complexity)","Apply and evaluate a range of learning algorithms on data","Write Python code that uses machine learning algorithms"]},{"code":"097683","title":"Machine Learning (Computer Science)","ects":5,"semester":"spring","level":"master","language":"English","difficulty":4,"math":4,"programming":2,"practical":3,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&k_corso_la=542&k_indir=T2D&idItemOfferta=181462&idRiga=344294&codDescr=097683&semestre=2&aa=2026&lang=EN&jaf_currentWFID=main","themes":["ml","theory"],"skills":["learning theory","bias/variance","linear & logistic regression","kernel methods (SVM, Gaussian processes)","ensembles (bagging, boosting)","model selection","reinforcement learning","multi-armed bandits"],"prereq":"Statistics, linear algebra, calculus, optimisation","format":"60% lectures, 40% lab","exam":"Written exam (oral if requested)","note":"Technical, theory-heavy ML (Computer Science and Engineering). Required background for Recommender Systems.","programme":"Master CSE, Biomedical, Geoinformatics, Music & Acoustic","matchingBackground":{"expected":["stats","math"],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=888914&lang=EN&__pj0=0&__pj1=4e8db10e97b485876e09765620115e0e","description":"Teaches how programs can extract knowledge from experience and apply it to new problems, giving the theoretical and methodological foundations of machine learning.","outcomes":["Frame supervised and reinforcement learning problems","Choose suitable techniques and tune their hyperparameters","Judge model performance accurately"]},{"code":"054307","title":"Artificial Neural Networks and Deep Learning","ects":5,"semester":"autumn","level":"master","language":"English","difficulty":4,"math":4,"programming":4,"practical":3,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=054307&idRiga=342530&k_cf=225&k_corso_la=542&k_indir=T2A&lang=EN&semestre=1&idGruppo=5602","themes":["dl"],"skills":["perceptron","backpropagation","optimisation (Adam)","regularisation","CNN","RNN / LSTM","autoencoders","word2vec","transfer learning","object detection (U-Net, YOLO)"],"prereq":"No formal requirements; calculus, linear algebra and statistics expected","format":"Lectures + group coding challenge","exam":"Written exam + mandatory group coding assignment","note":"","programme":"Master CSE, Mathematical, Bioinformatics and more","matchingBackground":{"expected":["math","stats"],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=888474&lang=EN&__pj0=0&__pj1=8381701d093c3b465cc9714664a0748a","description":"A broad introduction to neural networks, from feedforward and recurrent models to deep learning models such as CNNs and LSTMs, applied to complex engineering problems.","outcomes":["Understand neural networks and how they are trained","Know the main deep learning architectures and when to use them","Implement deep learning algorithms for image and text analysis"]},{"code":"063392","title":"Advanced Deep Learning","ects":5,"semester":"spring","level":"master","language":"English","difficulty":5,"math":4,"programming":5,"practical":4,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=063392&idRiga=348548&k_cf=225&k_corso_la=550&k_indir=HPC&lang=EN&semestre=2&idGruppo=5667","themes":["dl","llm"],"skills":["self-supervised learning","transformers & attention","vision transformers","multimodal learning (CLIP)","generative AI (VAE, GAN, diffusion)","graph neural networks","explainability","adversarial attacks","PyTorch"],"prereq":"Machine Learning and Artificial Neural Networks and Deep Learning","format":"Lectures + group coding project","exam":"Written exam + mandatory group coding project with presentation","note":"Take Artificial Neural Networks and Deep Learning first.","programme":"Master CSE, High Performance Computing","matchingBackground":{"expected":["ml","dl"],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=888677&lang=EN&__pj0=0&__pj1=52c742e116ab8d58831a6d804310603d","description":"Covers advanced deep learning architectures such as graph neural networks and transformers, and tasks such as image generation, learning with limited supervision and learning from graphs and point clouds.","outcomes":["Understand recent deep learning advances and their architectures","Train models with limited supervision","Handle non-conventional data structures"]},{"code":"056892","title":"Data Mining","ects":5,"semester":"autumn","level":"master","language":"English","difficulty":3,"math":3,"programming":2,"practical":1,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=056892&idRiga=343326&k_cf=225&k_corso_la=553&k_indir=MQE&lang=EN&semestre=1&idGruppo=5630","themes":["data","ml"],"skills":["data representation","text embeddings","data visualisation","association rules","clustering","regression","classification","ensemble methods","time series","anomaly detection","AutoML"],"prereq":"Statistics, programming, databases","format":"Lectures only","exam":"Written exam (oral if requested)","note":"","programme":"Master Telecom, Mathematical, Engineering Physics and more","matchingBackground":{"expected":["stats","coding","sql"],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=889940&lang=EN&__pj0=0&__pj1=bb811b301cdee0a0e69db34ad1b19305","description":"Introduces data mining and its main algorithms, from data preparation to association rules, clustering, regression and classification, ending with time series, anomaly detection, explainability and AutoML.","outcomes":["Structure a data mining pipeline","Analyse design choices and identify possible biases","Present and critically discuss data mining results"]},{"code":"052534","title":"Recommender Systems","ects":5,"semester":"autumn","level":"master","language":"English","difficulty":4,"math":4,"programming":5,"practical":4,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=052534&idRiga=343784&k_cf=225&k_corso_la=560&k_indir=Z2C&lang=EN&semestre=1&idGruppo=5643","themes":["ml","data"],"skills":["content-based filtering","collaborative filtering","matrix factorisation","hybrid recommenders","graph-based methods","graph convolutional networks","deep learning recommenders","evaluation"],"prereq":"Machine Learning, Data Mining, linear algebra, strong programming","format":"80% lectures, 20% interactive; optional competition","exam":"Competition + report, or written exam","note":"The topic of this very tool.","programme":"Master CSE, Telecom, Music & Acoustic","matchingBackground":{"expected":["ml","mining","math","coding"],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=888628&lang=EN&__pj0=0&__pj1=b4281e58b60c41689b4255cebfe02d13","description":"Shows how recommender systems use data mining and machine learning to suggest useful items to users, covering the main algorithm families and how to evaluate them, with a hands-on approach.","outcomes":["Understand the strengths and limits of the main recommendation model families","Design rigorous evaluations with suitable protocols and metrics","Implement, train and evaluate models for a practical recommendation problem"]},{"code":"056890","title":"Uncertainty in Artificial Intelligence","ects":5,"semester":"autumn","level":"master","language":"English","difficulty":3,"math":3,"programming":2,"practical":4,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=056890&idRiga=346032&k_cf=225&k_corso_la=557&k_indir=MMI&lang=EN&semestre=1&idGruppo=5704","themes":["foundations","theory"],"skills":["modelling uncertainty","fuzzy logic & fuzzy systems","Bayesian networks","hidden Markov models","case studies"],"prereq":"None","format":"48% lectures, 20% interactive, 24% project (flipped classroom)","exam":"Written exam with midterms; optional small projects","note":"","programme":"Master CSE, Biomedical, Industrial Safety and more","matchingBackground":{"expected":[],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=889264&lang=EN&__pj0=0&__pj1=d2e832ae813cbc3c6f25e8633dc1d5e8","description":"Teaches AI tools for modelling complex phenomena under uncertainty, comparing approaches such as fuzzy systems and probabilistic graphical models through examples and case studies.","outcomes":["Know technologies for handling uncertainty (fuzzy systems, probabilistic graphical models)","Analyse a problem and choose and design a suitable solution","Implement these technologies at a basic level"]},{"code":"056893","title":"Multiagent Systems","ects":5,"semester":"autumn","level":"master","language":"English","difficulty":4,"math":4,"programming":1,"practical":1,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=056893&idRiga=346025&k_cf=225&k_corso_la=557&k_indir=MMI&lang=EN&semestre=1&idGruppo=5704","themes":["llm","theory"],"skills":["autonomous agents","Markov decision processes","game theory","coalition formation","multi-agent planning","distributed optimisation","multi-agent reinforcement learning","agentic AI"],"prereq":"Basic programming, algebra, probability","format":"Lectures only","exam":"Written exam (oral if requested)","note":"","programme":"Master CSE, Automation, Telecom, Music & Acoustic","matchingBackground":{"expected":["coding","math","stats"],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=889723&lang=EN&__pj0=0&__pj1=2be1e32c747ddbb3dc803147b98613c0","description":"Teaches general techniques for developing multiagent systems: how single agents decide rationally under uncertainty, and how multiple agents interact.","outcomes":["Model distributed systems as interacting autonomous agents","Use interaction mechanisms such as coalition formation, planning and distributed optimisation","Develop and analyse agent-based systems"]},{"code":"088946","title":"Natural Language Processing","ects":5,"semester":"spring","level":"master","language":"English","difficulty":3,"math":3,"programming":3,"practical":4,"status":"previous-year","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&k_corso_la=542&k_indir=T2A&idItemOfferta=182831&idGruppo=5602&idRiga=342526&codDescr=088946&semestre=2&aa=2026&lang=EN&jaf_currentWFID=main","themes":["llm"],"skills":["regular expressions","text classification","topic modelling","word embeddings","sequence models (RNN)","transformers (BERT, GPT)","large language models","speech-to-text","sentiment analysis","translation & summarisation","question answering"],"prereq":"ML, deep learning and Python help but are not required","format":"60% lectures, 40% interactive; group Python project","exam":"Group project with presentation (40%) + written or oral exam (60%)","note":"Details from 2025/26; the 2026/27 syllabus is not published yet.","programme":"Master CSE, Biomedical, Mathematical","matchingBackground":{"expected":[],"recommended":["ml","dl","coding"],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=863450&lang=EN&__pj0=0&__pj1=2c6df583edbe9b4ba7dce84cd247b422","description":"Introduces the key problems, models and applications of natural language processing, from symbolic and statistical methods to word embeddings, sequence-to-sequence deep learning and large language models.","outcomes":["Identify problems that NLP techniques can address","Apply NLP technologies to real-world problems","Define, implement and apply solutions on real datasets"]},{"code":"099993","title":"Image Analysis and Computer Vision","ects":5,"semester":"autumn","level":"master","language":"English","difficulty":4,"math":4,"programming":3,"practical":4,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=099993&idRiga=348675&k_cf=225&k_corso_la=553&k_indir=MST&lang=EN&semestre=1&idGruppo=5630","themes":["vision"],"skills":["camera geometry","projective geometry","camera calibration","3D reconstruction","filtering & Fourier","edge & feature detection","tracking","RANSAC / Hough","segmentation","object recognition"],"prereq":"Physics, calculus, geometry, programming, algorithms","format":"Lectures + application project","exam":"Individual homework + application project","note":"","programme":"Master CSE, Automation, Mathematical, Geoinformatics, Music & Acoustic","matchingBackground":{"expected":["physics","math","coding","algorithms"],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=889516&lang=EN&__pj0=0&__pj1=9dd507bc3992c722c8a37406c8f00600","description":"Covers the foundations of image formation, image analysis and 3D scene reconstruction, including optical, geometric and algorithmic aspects.","outcomes":["Understand the geometry of image projection","Apply geometry and signal processing to interpret scenes and extract features","Derive constraints for realistic 3D reconstruction problems"]},{"code":"064253","title":"Artificial Intelligence and Robotics","ects":5,"semester":"autumn","level":"master","language":"English","difficulty":2,"math":3,"programming":2,"practical":4,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=064253&idRiga=348396&k_cf=225&k_corso_la=552&k_indir=DBI&lang=EN&semestre=1&idGruppo=5622","themes":["applied","ml"],"skills":["ML workflow","data visualisation","feature engineering","ML for time series","interpretability","robot kinematics","motion planning & control","collaborative & humanoid robots","MATLAB","RStudio"],"prereq":"None; basic calculus and linear algebra","format":"60% lectures, 40% lab","exam":"Written exam + optional group project","note":"Hands-on and business-oriented (Management Engineering).","programme":"Master Management Engineering","matchingBackground":{"expected":[],"recommended":["math"],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=891993&lang=EN&__pj0=0&__pj1=d707a22a98844c4f72e8e25dfa4cf6fa","description":"Introduces common machine learning tools and the basics of robotics, including collaborative and humanoid robots, with a focus on applying AI to robots.","outcomes":["Understand the full machine learning workflow","Design and compare machine learning models","Describe robot kinematics and plan robot motion"]},{"code":"055697","title":"Numerical Analysis for Machine Learning","ects":10,"semester":"autumn","level":"master","language":"English","difficulty":5,"math":5,"programming":4,"practical":4,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=055697&idRiga=344495&k_cf=225&k_corso_la=550&k_indir=HPC&lang=EN&semestre=1&idGruppo=5666","themes":["theory","ml"],"skills":["numerical linear algebra (SVD, PCA, QR)","automatic differentiation","numerical optimisation","training neural networks","approximation theory","sparse methods"],"prereq":"Multivariable calculus, linear algebra, numerical methods, statistics, programming","format":"59% lectures, 27% lab; group project","exam":"Written exam + mandatory group project","note":"10 ECTS: double workload.","programme":"Master CSE, Mathematical, HPC, Electronics","matchingBackground":{"expected":["math","numerical","stats","coding"],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=889728&lang=EN&__pj0=0&__pj1=958fffa8212a845d674c649e0b91336f","description":"Covers the mathematical and numerical foundations of machine learning, pairing theory with lab sessions and extensive hands-on work.","outcomes":["Implement numerical methods for machine learning","Analyse and understand the theory behind numerical ML algorithms","Choose a suitable numerical scheme and interpret results critically"]},{"code":"056895","title":"Streaming Data Analytics","ects":5,"semester":"autumn","level":"master","language":"English","difficulty":3,"math":2,"programming":4,"practical":4,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&k_corso_la=542&k_indir=T2A&idItemOfferta=182799&idGruppo=5602&idRiga=342529&codDescr=056895&semestre=1&aa=2026&lang=EN&jaf_currentWFID=main","themes":["data"],"skills":["event-driven systems","Apache Kafka","stream processing (windows, joins)","complex event processing","Spark Structured Streaming","time-series forecasting","streaming ML & concept drift","continual learning"],"prereq":"Databases and SQL","format":"42% lectures, 32% interactive, 18% lab","exam":"Written exam; optional project","note":"Natural next step after Basi di Dati 1.","programme":"Master CSE, Mathematical, HPC, Telecom, Bioinformatics","matchingBackground":{"expected":["sql"],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=889366&lang=EN&__pj0=0&__pj1=4a441472fb60db4eead3e1ae0e277ddd","description":"Teaches the concepts, methods, languages and systems for ingesting, processing and analysing data streams to support real-time decisions.","outcomes":["Recognise problems that need fast-moving (velocity) big data techniques","Define and implement a streaming data analysis solution","Choose and evaluate a streaming analysis approach"]},{"code":"052557","title":"Data Intelligence Applications","ects":5,"semester":"autumn","level":"master","language":"English","difficulty":4,"math":4,"programming":4,"practical":4,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=EVENTO&aa=2026&anno_corso=2&codDescr=052557&idGruppo=5686&idItemOfferta=181762&idRiga=345421&idSezione=350579&jaf_currentWFID=main&k_corso_la=552&k_indir=ENT&show=orario","themes":["ml","data"],"skills":["online learning","bandit algorithms","e-commerce pricing","matching & combinatorial bandits","advertising with budgets","contextual bandits","non-stationary environments"],"prereq":"Machine Learning recommended, not required","format":"88% lectures, 12% interactive; group project","exam":"Written exam + mandatory group project","note":"Same course as 062534 Online Learning Applications (code for Management Engineering).","programme":"Master Management Engineering","matchingBackground":{"expected":[],"recommended":["ml"],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=889626&lang=EN&__pj0=0&__pj1=f1168b69ef6849c25e5e6e6fc72e71ad","description":"Develops machine learning and optimisation skills for data-driven applications in e-commerce pricing, digital advertising, matching and non-stationary environments, with theory and lab sessions.","outcomes":["Analyse real-world applications with mathematical models","Model real-world applications as learning problems","Assess the performance and robustness of solutions"]},{"code":"064255","title":"Advanced Geospatial Artificial Intelligence","ects":5,"semester":"autumn","level":"master","language":"English","difficulty":4,"math":3,"programming":3,"practical":5,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ricerche/RicercaPerDocentiPublic.do?aa=2026&ac_ins=0&c_classe=891503&c_classe_m=891503&c_insegn_super=064255&evn_didattica=EVENTO&jaf_currentWFID=main&k_cf=-1&k_corso_la=-1&k_doc=55833&lang=EN&ora=880522&ora=891503&sede=ALL_SEDI&semestre=ALL_SEMESTRI&tab_ricerca=1&tipoCorso=ALL_TIPO_CORSO&tipoInsegnamento=ALL_TIPO_INSEGNAMENTO","themes":["vision","applied"],"skills":["CNN","vision transformers","geospatial foundation models","Earth observation","multimodal learning (CLIP)","fine-tuning","LLMs & generative AI for geodata","QGIS"],"prereq":"None required; GIS, Python and ML recommended","format":"32% lectures, 40% interactive, 16% lab, 12% project","exam":"Oral exam + group project","note":"","programme":"Master Geoinformatics","matchingBackground":{"expected":[],"recommended":["gis","coding","ml"],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=891503&lang=EN&__pj0=0&__pj1=5250d9903bdcd25272aa6584ce8da83b","description":"Builds a critical and practical understanding of recent AI methods for geospatial data, focusing on foundation models for Earth observation and on how large language models can support geospatial work.","outcomes":["Understand the main AI methods and models for geospatial data","Apply GeoAI methods and tools to case studies","Design, justify and communicate a GeoAI workflow"]},{"code":"061596","title":"AI-Powered Design","ects":6,"semester":"spring","level":"master","language":"English","difficulty":2,"math":1,"programming":1,"practical":4,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&anno_corso=1&codDescr=061596&idItemOfferta=183952&idRiga=351092&k_cf=19&k_corso_la=1027&k_indir=%2A%2A%2A&lang=EN&semestre=2","themes":["human"],"skills":["AI strategy","generative design","AI-augmented creativity","overview of ML","language models","conversational agents","hybrid intelligence","AI ethics, bias & fairness","privacy"],"prereq":"None","format":"Lectures + mandatory group projects (80% attendance)","exam":"Group projects (oral if requested)","note":"School of Design course: no coding.","programme":"Master School of Design","matchingBackground":{"expected":[],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=880730&lang=EN&__pj0=0&__pj1=ceda5dbc7d311c92697e39c45f39b4ce","description":"Shows how AI is reshaping design and how to use it in design processes, from text-to-image generation to working with data, aiming at responsible solutions.","outcomes":["Understand core AI concepts and their uses in design","Apply generative design techniques in the creative process","Judge the ethical and societal effects of AI in design"]},{"code":"065227","title":"Human-Computer Interaction for AI (HCI4AI)","ects":5,"semester":"spring","level":"master","language":"English","difficulty":3,"math":1,"programming":2,"practical":4,"status":"short","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=065227&idRiga=363392&k_cf=225&k_corso_la=542&k_indir=T2A&lang=EN&semestre=2&idGruppo=5604","themes":["human"],"skills":["human-centred AI","HCI & human-robot interaction","user pitfalls (false expectations, bias, loss of control)","intelligence augmentation","conversational agents","anthropomorphism","explainability","prototyping AI interfaces"],"prereq":"Not published yet","format":"Lectures + hands-on design sessions","exam":"Not published yet","note":"New course in 2026/27: short description only.","programme":"Master CSE","matchingBackground":{"expected":[],"recommended":[],"unknown":true,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"description":"Explores how to design AI systems around people: pitfalls in human–AI interaction (false expectations, decision bias, loss of control), intelligence augmentation, and smart interfaces versus conversational agents.","outcomes":[]},{"code":"065223","title":"Engineering AI-Enabled Software Systems","ects":5,"semester":"spring","level":"master","language":"English","difficulty":4,"math":2,"programming":3,"practical":3,"status":"short","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=065223&idRiga=363389&k_cf=225&k_corso_la=542&k_indir=T2A&lang=EN&semestre=2&idGruppo=5604","themes":["applied"],"skills":["AI-enabled software systems","agentic AI systems","requirements for data-driven systems","architecture with ML components","verification & validation","DevOps / MLOps","industry case studies"],"prereq":"Not published yet","format":"Research papers + case studies","exam":"Not published yet","note":"New course in 2026/27: short description only.","programme":"Master CSE (2nd year)","matchingBackground":{"expected":[],"recommended":[],"unknown":true,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"description":"Covers how to engineer software systems with AI and machine learning components, including agentic AI systems, from requirements and architecture to verification and DevOps/MLOps, using research papers and industry case studies.","outcomes":[]},{"code":"065224","title":"From Large Language Models to Agentic AI: What Does It All Mean for Research?","ects":5,"semester":"spring","level":"master","language":"English","difficulty":3,"math":1,"programming":2,"practical":3,"status":"short","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=065224&idRiga=363391&k_cf=225&k_corso_la=542&k_indir=T2A&lang=EN&semestre=2&idGruppo=5604","themes":["llm","human"],"skills":["large language models","agentic AI","reasoning & planning","tool use","retrieval","human-in-the-loop","research agents","AI safety & ethics","UN SDGs"],"prereq":"Not published yet","format":"Lectures + interdisciplinary seminars","exam":"Not published yet","note":"New research-oriented course in 2026/27: short description only.","programme":"Master CSE","matchingBackground":{"expected":[],"recommended":[],"unknown":true,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"description":"Introduces large language models and agentic AI as tools in the research workflow (reasoning, planning, tool use, retrieval, human-in-the-loop) and how to build and evaluate research-support agents, with a module on safety, ethics and governance.","outcomes":[]},{"code":"063496","title":"Embedded and Edge Artificial Intelligence","ects":5,"semester":"spring","level":"master","language":"English","difficulty":4,"math":3,"programming":4,"practical":4,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&aa=2026&codDescr=063496&idRiga=343795&k_cf=225&k_corso_la=560&k_indir=Z2A&lang=EN&semestre=2&idGruppo=5643","themes":["applied","dl"],"skills":["embedded & edge hardware","sensor fusion","feature extraction","CNN complexity","lightweight architectures (MobileNet)","quantisation","early-exit networks","on-device learning"],"prereq":"Embedded systems, basic ML and deep learning","format":"72% lectures, 20% lab, 8% project","exam":"Written exam + mandatory project (code + report)","note":"","programme":"Master CSE, Electronics, Telecom","matchingBackground":{"expected":["embedded","ml","dl"],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?&evn_default=evento&c_classe=888109&lang=EN&__pj0=0&__pj1=3c2824330044a08ccc6f4606fb4c66d8","description":"Teaches how to design, optimise and deploy AI on embedded and edge devices with tight memory, energy and processing limits, from hardware and sensors to model design, quantisation and on-device learning.","outcomes":["Know hardware and programming frameworks for embedded and edge AI","Design and implement edge AI applications and choose suitable ML/DL algorithms","Evaluate and compare hardware architectures and algorithm families"]},{"code":"085881","title":"Intelligenza Artificiale","ects":5,"semester":"spring","level":"bachelor","language":"Italian","difficulty":2,"math":2,"programming":1,"practical":1,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&k_corso_la=358&k_indir=IOL&idItemOfferta=184297&idRiga=351887&codDescr=085881&semestre=2&aa=2026&lang=EN&jaf_currentWFID=main","themes":["foundations"],"skills":["intelligent agents","search","knowledge representation","uncertainty","fuzzy systems","machine learning basics","neural networks","genetic algorithms"],"prereq":"None","format":"Lectures only","exam":"Written (with midterms) + oral","note":"No prerequisites: a gentle first course.","programme":"Bachelor Ingegneria Informatica (3rd year)","matchingBackground":{"expected":[],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?c_classe=889004&evn_default=evento&lang=EN","description":"Presents the conceptual foundations and some applications of the most impactful AI technologies, built around the intelligent agent: search, knowledge representation, uncertainty and fuzzy systems, machine learning, neural networks and genetic algorithms.","outcomes":["Know the basics of the main AI technologies","Develop simple projects using the technologies learned","Acquire further skills and knowledge independently"]},{"code":"085887","title":"Basi di Dati 1","ects":5,"semester":"autumn","level":"bachelor","language":"Italian","difficulty":2,"math":2,"programming":3,"practical":3,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&k_corso_la=358&k_indir=I3I&idItemOfferta=184454&idRiga=352854&codDescr=085887&semestre=1&aa=2026&lang=EN&jaf_currentWFID=main","themes":["data"],"skills":["SQL","relational databases","relational algebra","ER modelling","database design","MySQL / PostgreSQL"],"prereq":"None: first course on data management","format":"72% lectures, 28% interactive","exam":"Written exam (oral if requested)","note":"Good first step before Streaming Data Analytics.","programme":"Bachelor Ingegneria Informatica & Automazione (3rd year)","matchingBackground":{"expected":[],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?c_classe=888555&evn_default=evento&lang=EN","description":"Covers database theory and the languages for managing and querying data, then conceptual models and methods for designing a database from its requirements, so that students can build medium-complexity databases and applications.","outcomes":["Understand the syntax and semantics of query languages","Compose complex queries from simpler ones","Design data schemas that represent a specific problem effectively"]},{"code":"099319","title":"Probabilità e Statistica per l'Informatica","ects":10,"semester":"spring","level":"bachelor","language":"Italian","difficulty":3,"math":4,"programming":1,"practical":1,"status":"verified","url":"https://onlineservices.polimi.it/manifesti/manifesti/controller/ManifestoPublic.do?EVN_DETTAGLIO_RIGA_MANIFESTO=evento&k_corso_la=531&k_indir=IT1&idItemOfferta=181363&idRiga=344063&codDescr=099319&semestre=2&aa=2026&lang=EN&jaf_currentWFID=main","themes":["data","theory"],"skills":["probability","random variables & distributions","central limit theorem","maximum likelihood","confidence intervals","hypothesis testing","chi-square tests"],"prereq":"Calculus and linear algebra","format":"96% lectures","exam":"Written (midterms or full exam), oral if requested","note":"The statistics behind machine learning.","programme":"Bachelor Ingegneria Informatica (2nd year)","matchingBackground":{"expected":["math"],"recommended":[],"unknown":false,"provenance":"Team interpretation of the prerequisite text on the PoliMi course page; not formal admission criteria"},"detailsUrl":"https://onlineservices.polimi.it/schedaincarico/schedaincarico/controller/scheda_pubblica/SchedaPublic.do?c_classe=888826&evn_default=evento&lang=EN","description":"Gives the probabilistic models and basic statistical techniques needed for engineering problems involving random phenomena: probability fundamentals first, then point estimation, confidence intervals and hypothesis testing.","outcomes":["Know the fundamental principles of probability and mathematical statistics","Model and solve engineering problems involving random phenomena","Analyse data critically and use appropriate statistical tests"]}]</script>
+<script>/* Pure, deterministic matching rules. Background mappings are team interpretations. */
+(function(root){
+  'use strict';
+  const TOPICS = {foundations:'AI fundamentals',ml:'Machine learning',dl:'Deep learning',llm:'Language models & agents',vision:'Computer vision',data:'Data, databases & statistics',applied:'Applied AI & AI systems',human:'Human-centred AI & design',theory:'Math & theory'};
+  const BACKGROUND = {coding:'Programming',math:'Calculus & linear algebra',stats:'Probability & statistics',logic:'Propositional logic',sql:'Databases & SQL',ml:'Machine learning',mining:'Data mining',dl:'Neural networks & deep learning',algorithms:'Algorithms',physics:'Physics & geometry',numerical:'Numerical methods',gis:'GIS',embedded:'Embedded systems'};
+  const DEFAULT = {themes:[],level:'some',style:'balanced',coding:'some',lang:'any',sem:'any',strictSemester:true,light:false,background:[]};
+  const DEMOS = {
+    beginner:{...DEFAULT,themes:['foundations','data'],level:'start',coding:'little'},
+    theory:{...DEFAULT,themes:['ml','theory'],level:'adv',style:'theory',lang:'English',background:['coding','math','stats','logic','sql','ml','mining','dl','algorithms','numerical']},
+    handson:{...DEFAULT,themes:['data','applied','vision'],style:'hands',coding:'lots',lang:'English',sem:'autumn',light:true,background:['coding','math','stats','sql','ml','algorithms','physics','gis']}
+  };
+  function score(c,state){
+    const out=[];
+    if(state.lang!=='any'&&c.language!==state.lang)out.push(`Teaching language: ${c.language}`);
+    const hits=c.themes.filter(t=>state.themes.includes(t));
+    if(state.themes.length&&!hits.length)out.push('Outside your selected areas');
+    if(state.sem!=='any'&&state.strictSemester&&c.semester!==state.sem)out.push(`Offered in ${c.semester}, not ${state.sem}`);
+    if(state.light&&c.ects>=10)out.push(`${c.ects} ECTS exceeds your selected limit (under 10 ECTS)`);
+    if(out.length)return {out};
+    const ideal={level:{start:2,some:3,adv:4}[state.level],style:{theory:1,balanced:3,hands:5}[state.style],coding:{little:1,some:3,lots:5}[state.coding]};
+    const fit=(a,b)=>[2,1.5,1,0,0][Math.min(4,Math.abs(a-b))];
+    const parts={topics:state.themes.length?6*Math.min(hits.length,2)/Math.min(state.themes.length,2):0,level:fit(c.difficulty,ideal.level),style:fit(c.practical,ideal.style),coding:fit(c.programming,ideal.coding)};
+    const pos=[],neg=[];
+    if(hits.length)pos.push(`Matches ${hits.map(t=>TOPICS[t]).join(' and ')}`);
+    if(parts.level>=1.5)pos.push(`Estimated difficulty fits your starting point (${c.difficulty}/5)`);
+    else neg.push(c.difficulty>ideal.level?`Estimated difficulty may be demanding (${c.difficulty}/5)`:`Estimated difficulty may be below your preferred level (${c.difficulty}/5)`);
+    if(parts.style>=1.5)pos.push('Practical orientation is close to your preference');
+    else neg.push('Practical orientation differs from your preference');
+    if(parts.coding>=1.5)pos.push('Estimated coding load is close to your preference');
+    else neg.push(`Estimated coding load differs from your preference (${c.programming}/5)`);
+    let penalty=0;
+    if(state.sem!=='any'&&!state.strictSemester&&c.semester!==state.sem){penalty=2;neg.push(`Offered in ${c.semester}; included because other semesters are allowed`);}
+    const bg=c.matchingBackground;
+    const missing=bg.expected.filter(k=>!state.background.includes(k));
+    const recommended=bg.recommended.filter(k=>!state.background.includes(k));
+    const tooHard=c.difficulty-ideal.level>=2;
+    if(tooHard)neg.push(`Much more demanding than your starting point (${c.difficulty}/5)`);
+    if(missing.length)neg.push(`Background to check first: ${missing.map(k=>BACKGROUND[k]).join(', ')}`);
+    if(recommended.length)neg.push(`Recommended preparation: ${recommended.map(k=>BACKGROUND[k]).join(', ')}`);
+    if(bg.unknown)neg.push('Prerequisites are not published yet');
+    if(c.status==='previous-year')neg.push('Course description is from 2025/26; current details need checking');
+    if(c.status==='short')neg.push('Only a short course description is available');
+    return {out:null,s:Math.max(0,Object.values(parts).reduce((a,b)=>a+b,0)-penalty),parts,penalty,pos,neg,hits,missing,recommended,tooHard,readiness:missing.length||bg.unknown||tooHard?'check':'suggest'};
+  }
+  function rank(courses,state){
+    const all=courses.map(c=>({c,r:score(c,state)}));
+    const sort=(a,b)=>b.r.s-a.r.s||a.c.difficulty-b.c.difficulty||a.c.code.localeCompare(b.c.code);
+    return {suggested:all.filter(x=>!x.r.out&&x.r.readiness==='suggest').sort(sort),check:all.filter(x=>!x.r.out&&x.r.readiness==='check').sort(sort),excluded:all.filter(x=>x.r.out)};
+  }
+  function validate(data){
+    if(!Array.isArray(data)||!data.length||data.length>500)throw Error('Use a non-empty course array (up to 500 courses).');
+    const codes=new Set();
+    for(const c of data){
+      if(!/^\d{6}$/.test(c.code)||codes.has(c.code))throw Error('Course codes must be unique six-digit strings.');
+      codes.add(c.code);
+      for(const k of ['title','description','prereq','format','exam','programme'])if(typeof c[k]!=='string'||!c[k])throw Error(`Missing text field: ${k}`);
+      for(const k of ['difficulty','math','programming','practical'])if(!Number.isInteger(c[k])||c[k]<1||c[k]>5)throw Error(`Invalid ${k} rating.`);
+      if(!Number.isFinite(c.ects)||c.ects<=0)throw Error('Invalid ECTS.');
+      if(!['English','Italian'].includes(c.language)||!['autumn','spring'].includes(c.semester)||!['master','bachelor','both'].includes(c.level)||!['verified','previous-year','short'].includes(c.status))throw Error('Invalid language, semester, level or status.');
+      if(!Array.isArray(c.themes)||!c.themes.length||c.themes.some(t=>!TOPICS[t])||new Set(c.themes).size!==c.themes.length)throw Error('Invalid course themes.');
+      if(c.outcomes!==undefined&&(!Array.isArray(c.outcomes)||c.outcomes.some(s=>typeof s!=='string')))throw Error('Invalid outcomes.');
+      if(!Array.isArray(c.skills)||c.skills.some(s=>typeof s!=='string'))throw Error('Invalid skills.');
+      const u=new URL(c.url);if(u.protocol!=='https:')throw Error('Course links must use HTTPS.');if(c.detailsUrl!==undefined&&new URL(c.detailsUrl).protocol!=='https:')throw Error('Course links must use HTTPS.');
+      const b=c.matchingBackground;
+      if(!b||typeof b.unknown!=='boolean'||!['expected','recommended'].every(k=>Array.isArray(b[k])&&b[k].every(t=>BACKGROUND[t])))throw Error('Missing or invalid matchingBackground mapping.');
+    }
+    return data;
+  }
+  const api={TOPICS,BACKGROUND,DEFAULT,DEMOS,score,rank,validate};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.EDU=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+</script>
+<script>(function(){
+  'use strict';
+  const {TOPICS,BACKGROUND,DEFAULT,DEMOS,rank,validate}=EDU;
+  let courses=validate(JSON.parse(document.getElementById('data').textContent));
+  let state=structuredClone(DEFAULT),activeDemo=null,order='match';
+  const el=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt=n=>Number(n.toFixed(1)).toString();
+  const Q={level:[['start','Just starting'],['some','Some background'],['adv','Already studied ML']],style:[['theory','Theory'],['balanced','Balanced'],['hands','Hands-on']],coding:[['little','Very little'],['some','Some'],['lots','Lots']],lang:[['English','English'],['Italian','Italian'],['any','Either']],sem:[['autumn','Autumn'],['spring','Spring'],['any','Either']]};
+  function checks(items,prefix){return Object.entries(items).map(([k,v])=>`<label class="chip"><input type="checkbox" data-group="${prefix}" value="${k}"><span>${esc(v)}</span></label>`).join('');}
+  el('themes').innerHTML=checks(TOPICS,'themes');el('background').innerHTML=checks(BACKGROUND,'background');
+  for(const [name,opts]of Object.entries(Q))el(name).innerHTML=opts.map(([k,v])=>`<label><input type="radio" name="${name}" value="${k}"><span>${esc(v)}</span></label>`).join('');
+  function paint(){
+    document.querySelectorAll('[data-group]').forEach(e=>{e.checked=state[e.dataset.group].includes(e.value);});
+    document.querySelectorAll('input[type=radio]').forEach(e=>{e.checked=state[e.name]===e.value;});
+    for(const k of ['strictSemester','light'])el(k).checked=state[k];
+    el('strictSemester').disabled=state.sem==='any';
+    document.querySelectorAll('[data-demo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.demo===activeDemo)));
+    document.querySelectorAll('[data-order]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.order===order)));
+  }
+  function card({c,r},index){
+    const status={verified:'Verified on the 2026/27 course page (Dec 2026)','previous-year':'Description from 2025/26',short:'Short description only'}[c.status];
+    const scales=['difficulty','math','programming','practical'].map(k=>`<div class="scale"><div class="k">${{difficulty:'Difficulty',math:'Math',programming:'Coding',practical:'Practical'}[k]}</div><strong>${c[k]}/5</strong></div>`).join('');
+    return `<li class="card"><div class="rank">${String(index+1).padStart(2,'0')}</div><div><div class="ctop"><h3>${esc(c.title)}</h3><div class="match" title="Rule-based match points, not a probability">${fmt(r.s)} / 12 points<span class="bar" aria-hidden="true"><i style="width:${100*r.s/12}%"></i></span></div></div>
+      <div class="meta"><span>${esc(c.code)}</span><span>${c.ects} ECTS</span><span>${c.semester==='autumn'?'Autumn':'Spring'}</span><span>${{both:'Bachelor & Master',master:'Master',bachelor:'Bachelor'}[c.level]}</span><span>${esc(c.language)}</span></div>
+      <div class="desc"><span class="desc-lbl">Short description</span><p>${esc(c.description)}</p></div><ul class="why">${r.pos.map(p=>`<li class="pos"><span class="ic" aria-hidden="true">✓</span><span>${esc(p)}</span></li>`).join('')}${r.neg.map(p=>`<li class="neg"><span class="ic" aria-hidden="true">!</span><span>${esc(p)}</span></li>`).join('')}</ul>
+      <div class="tags">${c.skills.slice(0,7).map(k=>`<span class="tag">${esc(k)}</span>`).join('')}</div>
+      <div class="badges"><span class="badge ${c.status==='verified'?'ok':'warn'}">${esc(status)}</span>${c.note?`<span class="badge neutral">${esc(c.note)}</span>`:''}</div>
+      <details class="more"><summary>Course details and score</summary><dl class="dl"><dt>Learning outcomes</dt><dd>${c.outcomes&&c.outcomes.length?`<ul class="outc">${c.outcomes.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`:'Not published yet'}</dd><dt>Programme</dt><dd>${esc(c.programme)}</dd><dt>Teaching</dt><dd>${esc(c.format)}</dd><dt>Exam</dt><dd>${esc(c.exam)}</dd><dt>Source background</dt><dd>${esc(c.prereq)}</dd><dt>All topics</dt><dd>${esc(c.skills.join(', '))}</dd><dt>Points</dt><dd>Topics ${fmt(r.parts.topics)}/6; level ${fmt(r.parts.level)}/2; style ${fmt(r.parts.style)}/2; coding ${fmt(r.parts.coding)}/2${r.penalty?'; semester −2':''}.</dd></dl>
+      <div class="scales">${scales}</div><p class="est">Ratings and background mappings are team interpretations. Background checks guide preparation; they do not establish admission eligibility.</p></details>
+      <div class="links">${c.detailsUrl?`<a class="go" href="${esc(c.detailsUrl)}" target="_blank" rel="noopener noreferrer">Open course details <span aria-hidden="true">↗</span></a>`:`<span class="go off" title="PoliMi has not published the details page yet">Course details not published yet</span>`}<a class="go2" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Course overview</a></div><p class="linkhint">Link not working? Search course code <b>${esc(c.code)}</b> in PoliMi's course catalogue.</p></div></li>`;
+  }
+  function listMarkup(items){
+    if(order==='match')return items.map(card).join('');
+    let index=0;return ['autumn','spring'].map(sem=>{const group=items.filter(x=>x.c.semester===sem).sort((a,b)=>a.c.difficulty-b.c.difficulty||b.r.s-a.r.s);return group.length?`<li class="side"><span>${sem==='autumn'?'Autumn':'Spring'} semester</span></li>`+group.map(x=>card(x,index++)).join(''):'';}).join('');
+  }
+  function render(){
+    paint();
+    const hasTopics=state.themes.length>0;el('pathnote').hidden=order!=='semester';
+    el('checkSection').hidden=true;el('hiddenWrap').hidden=true;
+    if(!hasTopics){el('rsum').textContent=`${courses.length} courses · select an area or try an example`;el('list').innerHTML='<li class="empty">What would you like to learn? Select at least one area to see course suggestions.</li>';return;}
+    const result=rank(courses,state);
+    el('rsum').textContent=`${result.suggested.length} suggestions · ${result.check.length} to check first · ${result.excluded.length} outside your requirements`;
+    el('list').innerHTML=result.suggested.length?listMarkup(result.suggested):'<li class="empty">No suggestions with the current selections and background. Review the courses below, add foundations you have already studied, or relax a requirement.</li>';
+    el('checkSection').hidden=!result.check.length;el('checkList').innerHTML=listMarkup(result.check);
+    el('hiddenWrap').hidden=!result.excluded.length;
+    el('hiddenSum').textContent=`Why ${result.excluded.length} courses were left out`;
+    el('hiddenList').innerHTML=result.excluded.map(({c,r})=>`<li><b>${esc(c.title)}</b>: ${r.out.map(esc).join('; ')}</li>`).join('');
+  }
+  el('q').addEventListener('change',e=>{const t=e.target;if(t.dataset.group)state[t.dataset.group]=[...document.querySelectorAll(`[data-group="${t.dataset.group}"]:checked`)].map(x=>x.value);else if(t.type==='radio')state[t.name]=t.value;else if(['strictSemester','light'].includes(t.id))state[t.id]=t.checked;activeDemo=null;render();});
+  el('q').addEventListener('submit',e=>e.preventDefault());
+  el('reset').addEventListener('click',()=>{state=structuredClone(DEFAULT);activeDemo=null;order='match';render();});
+  document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',()=>{state=structuredClone(DEMOS[b.dataset.demo]);activeDemo=b.dataset.demo;render();}));
+  document.querySelectorAll('[data-order]').forEach(b=>b.addEventListener('click',()=>{order=b.dataset.order;render();}));
+  el('importData').addEventListener('change',async e=>{
+    const file=e.target.files[0];if(!file)return;
+    try{const next=validate(JSON.parse(await file.text()));courses=next;catOpen=null;renderCatalogue();el('dataMessage').textContent=`Loaded ${courses.length} courses for this session. The saved HTML file has not changed.`;render();}
+    catch(err){el('dataMessage').textContent=`Could not load dataset: ${err.message}`;}
+    e.target.value='';
+  });
+
+  /* ---------- catalogue view ---------- */
+  const STATUS_SHORT={verified:['ok','Verified 2026/27'],'previous-year':['warn','2025/26 description'],short:['warn','Short description only']};
+  let catOpen=null;
+  function renderCatalogue(){
+    el('catCount').textContent=courses.length;
+    const q=(el('catSearch').value||'').trim().toLowerCase();
+    const rows=courses.filter(c=>!q||[c.title,c.code,c.description,...c.skills,...c.themes.map(t=>TOPICS[t])].join(' ').toLowerCase().includes(q))
+      .sort((a,b)=>a.title.localeCompare(b.title));
+    el('catBody').innerHTML=rows.length?rows.map((c,ri)=>{const st=STATUS_SHORT[c.status];const open=catOpen===c.code;
+      return `<tr class="crow${ri%2?' zebra':''}${open?' open':''}" data-code="${esc(c.code)}" tabindex="0" aria-expanded="${open}"><td><b>${esc(c.title)}</b><div class="ccode">${esc(c.code)}</div></td><td>${c.themes.map(t=>`<span class="tag">${esc(TOPICS[t])}</span>`).join(' ')}</td><td>${c.semester==='autumn'?'Autumn':'Spring'}</td><td class="num">${c.ects}</td><td>${{both:'Bachelor & Master',master:'Master',bachelor:'Bachelor'}[c.level]}</td><td>${esc(c.language)}</td><td><span class="badge ${st[0]}">${st[1]}</span></td><td class="clinks">${c.detailsUrl?`<a href="${esc(c.detailsUrl)}" target="_blank" rel="noopener noreferrer">Details</a>`:''}<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Overview</a></td></tr>`+
+      (open?`<tr class="cdesc"><td colspan="8"><div class="desc"><span class="desc-lbl">Short description</span><p>${esc(c.description)}</p></div><p class="cmeta"><b>Prerequisites:</b> ${esc(c.prereq)} · <b>Teaching:</b> ${esc(c.format)} · <b>Exam:</b> ${esc(c.exam)}</p></td></tr>`:'');}).join('')
+      :'<tr><td colspan="8" class="empty">No course matches your search.</td></tr>';
+  }
+  el('catSearch').addEventListener('input',renderCatalogue);
+  el('catBody').addEventListener('click',e=>{if(e.target.closest('a'))return;const r=e.target.closest('tr.crow');if(!r)return;catOpen=catOpen===r.dataset.code?null:r.dataset.code;renderCatalogue();});
+  el('catBody').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr.crow')){e.preventDefault();e.target.click();}});
+  function showView(v){
+    for(const name of ['find','catalogue']){el('view-'+name).hidden=name!==v;el('tab-'+name).setAttribute('aria-selected',String(name===v));}
+  }
+  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{showView(b.dataset.view);try{history.replaceState(null,'',b.dataset.view==='catalogue'?'#catalogue':location.pathname+location.search);}catch(_){}}));
+  if(location.hash==='#catalogue')showView('catalogue');
+  renderCatalogue();
+  render();
+})();
+</script>
+</body>
+</html>

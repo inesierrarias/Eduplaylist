@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
+const root=path.dirname(fileURLToPath(import.meta.url));
+const require=createRequire(import.meta.url);
+const {validate}=require('./engine.js');
+const courses=validate(JSON.parse(fs.readFileSync(path.join(root,'courses.json'),'utf8')));
+let html=fs.readFileSync(path.join(root,'template.html'),'utf8');
+const inlineJson=JSON.stringify(courses).replace(/</g,'\\u003c');
+html=html.replace('%%STYLE%%',()=>fs.readFileSync(path.join(root,'styles.css'),'utf8')).replace('%%COURSES%%',()=>inlineJson).replace('%%ENGINE%%',()=>fs.readFileSync(path.join(root,'engine.js'),'utf8')).replace('%%APP%%',()=>fs.readFileSync(path.join(root,'app.js'),'utf8'));
+fs.writeFileSync(path.join(root,'index.html'),html);
+console.log(`Built index.html with ${courses.length} courses.`);

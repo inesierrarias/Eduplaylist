@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDUPlaylist — AI &amp; Data</title>
+<style>%%STYLE%%</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="eyebrow">EDUPlaylist · PoliMi student prototype · 2026/27</div>
+      <h1>Find your <span>AI &amp; Data</span><br>course playlist</h1>
+      <p class="lede">Tell us what you want to learn and what you already know. Explore course suggestions with clear reasons and preparation notes.</p>
+    </div>
+    <p class="privacy">Your answers stay in this tab. Nothing is saved or sent.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Views"><button type="button" role="tab" id="tab-find" data-view="find" aria-selected="true">Find courses</button><button type="button" role="tab" id="tab-catalogue" data-view="catalogue" aria-selected="false">Course catalogue <span class="count" id="catCount"></span></button></nav>
+  <div id="view-find" role="tabpanel" aria-labelledby="tab-find">
+  <div class="demo" role="group" aria-label="Example student profiles">
+    <span class="lbl">Try an example:</span>
+    <button type="button" data-demo="beginner">Curious beginner</button>
+    <button type="button" data-demo="theory">Theory-minded ML student</button>
+    <button type="button" data-demo="handson">Hands-on, autumn only</button>
+  </div>
+  <div class="grid">
+    <form class="q" id="q" aria-label="Your learning preferences">
+      <fieldset><legend><span class="n">1</span>What do you want to learn?</legend><p class="hint">Select one or more areas. Courses must match at least one.</p><div class="chips" id="themes"></div></fieldset>
+      <fieldset><legend><span class="n">2</span>Where are you starting from?</legend><div class="seg" id="level"></div>
+        <details class="background"><summary>Which foundations have you studied?</summary><p class="hint">Select topics you have studied or used. Unselected topics are treated as unconfirmed. These checks are indicative, not admission decisions.</p><div class="chips" id="background"></div></details>
+      </fieldset>
+      <fieldset><legend><span class="n">3</span>How do you like to learn?</legend><div class="seg" id="style"></div></fieldset>
+      <fieldset><legend><span class="n">4</span>How much coding?</legend><div class="seg" id="coding"></div></fieldset>
+      <fieldset><legend><span class="n">5</span>Teaching language</legend><p class="hint">A requirement: other teaching languages are excluded.</p><div class="seg" id="lang"></div></fieldset>
+      <fieldset><legend><span class="n">6</span>When and how much time?</legend><div class="seg" id="sem"></div>
+        <label class="toggle"><input type="checkbox" id="strictSemester"> Only this semester</label><p class="hint">Uncheck to include other semesters with fewer match points.</p>
+        <label class="toggle"><input type="checkbox" id="light"> Under 10 ECTS only</label><p class="hint">Applies to each course, not the total playlist.</p>
+      </fieldset>
+      <button type="button" class="reset" id="reset">Reset preferences</button>
+    </form>
+    <section class="results" aria-labelledby="rtitle">
+      <div class="rhead"><div><h2 id="rtitle">Your course suggestions</h2><div class="sum" id="rsum" role="status" aria-live="polite"></div></div>
+        <div class="order" role="group" aria-label="Result ordering"><button type="button" data-order="match">Best match</button><button type="button" data-order="semester">By semester</button></div>
+      </div>
+      <p class="pathnote" id="pathnote" hidden>Courses grouped by semester, then estimated difficulty. This is not a prerequisite-validated learning path.</p>
+      <p class="resultnote">Match points express our rules, not a probability. Programme access and enrolment must be checked on the official course page.</p>
+      <ol class="list" id="list"></ol>
+      <section id="checkSection" hidden aria-labelledby="checkTitle"><h2 id="checkTitle">Check first</h2><p class="resultnote">These courses match your interests, but some expected background is unconfirmed or prerequisites are unpublished. Review the preparation notes before choosing.</p><ol class="list" id="checkList"></ol></section>
+      <details class="hidden-list" id="hiddenWrap" hidden><summary id="hiddenSum"></summary><ul id="hiddenList"></ul></details>
+    </section>
+  </div>
+  </div>
+  <div id="view-catalogue" role="tabpanel" aria-labelledby="tab-catalogue" hidden>
+    <div class="cathead"><div><h2>All courses in the catalogue</h2><p class="resultnote">Every course the tool can recommend, with its official facts, our short description and data status. Click a row to see the description.</p></div>
+      <label class="catsearch"><span>Search</span><input type="search" id="catSearch" placeholder="Title, code or topic"></label></div>
+    <div class="tablewrap"><table class="cat"><thead><tr><th>Course</th><th>Topics</th><th>Semester</th><th>ECTS</th><th>Level</th><th>Language</th><th>Status</th><th>Links</th></tr></thead><tbody id="catBody"></tbody></table></div>
+    <details class="maint"><summary>For maintainers: update the course catalogue</summary>
+      <p>All course information is stored in <code>courses.json</code>, in the same folder as this page. To update the catalogue:</p>
+      <ol class="steps">
+        <li><b>Edit</b> <code>courses.json</code>, for example to add a course or update a description.</li>
+        <li><b>Preview</b> the change by choosing the edited file below. The page shows the new data until you close this tab. Nothing is saved.</li>
+        <li><b>Publish</b> by running <code>node build.mjs</code> in the project folder. This rebuilds this page with the new data (requires Node.js).</li>
+      </ol>
+      <label class="importLabel" for="importData">Preview an updated courses.json</label><input type="file" id="importData" accept=".json,application/json"><p id="dataMessage" role="status" aria-live="polite"></p></details>
+  </div>
+  <section class="how" aria-label="Method and sources">
+    <div><h3>How matching works</h3><p>Topics contribute up to 6 points. Estimated level, practical orientation and coding each contribute up to 2. Scores range from 0 to 12.</p><p>Language and selected workload limits are requirements. Semester is a requirement unless you allow alternatives; another semester then costs 2 points.</p><p>Missing expected foundations, or a course that is much more demanding than your starting point, move it to “Check first”. Recommended preparation adds a note. See each course's score breakdown for the calculation.</p></div>
+    <div><h3>Course data and estimates</h3><p>Our catalogue contains 24 courses, checked against the public PoliMi course pages in December 2026: 20 fully verified for 2026/27, one with the 2025/26 description and three new courses with only a short description so far.</p><p>Difficulty, math, coding, practical orientation and background mappings are team interpretations. They are kept separate from the official course information on each card. Course descriptions and learning outcomes are short summaries of the official course pages.</p></div>
+    <div><h3>Good to know</h3><p>Suggestions show courses that may fit your goals. They do not guarantee learning outcomes, and they do not check programme access, enrolment or timetable clashes. Always read the official course page before planning your study plan.</p><p>Your answers stay in this browser tab. Nothing is saved or sent.</p></div>
+  </section>
+  <footer><p class="credits">Made by <b>Inés Sierra Arias</b> (<a href="mailto:ines.sierra@mail.polimi.it">ines.sierra@mail.polimi.it</a>) and <b>Nils Carlén</b> (<a href="mailto:nilsmartin.carlen@mail.polimi.it">nilsmartin.carlen@mail.polimi.it</a>). Questions and feedback are welcome.</p>Student prototype for Creativity, Science and Innovation · Project 4, Track 3. Not an official Politecnico di Milano service. Suggestions do not establish eligibility or guarantee learning outcomes.</footer>
+</main>
+<noscript><p>This course matcher needs JavaScript enabled. The course catalogue is also provided separately as JSON.</p></noscript>
+<script id="data" type="application/json">%%COURSES%%</script>
+<script>%%ENGINE%%</script>
+<script>%%APP%%</script>
+</body>
+</html>
