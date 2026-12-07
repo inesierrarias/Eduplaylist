@@ -68,7 +68,7 @@
     const rows=courses.filter(c=>!q||[c.title,c.code,c.description,...c.skills,...c.themes.map(t=>TOPICS[t])].join(' ').toLowerCase().includes(q))
       .sort((a,b)=>a.title.localeCompare(b.title));
     el('catBody').innerHTML=rows.length?rows.map((c,ri)=>{const st=STATUS_SHORT[c.status];const open=catOpen===c.code;
-      return `<tr class="crow${ri%2?' zebra':''}${open?' open':''}" data-code="${esc(c.code)}" tabindex="0" aria-expanded="${open}"><td><b>${esc(c.title)}</b><div class="ccode">${esc(c.code)}</div></td><td>${c.themes.map(t=>`<span class="tag">${esc(TOPICS[t])}</span>`).join(' ')}</td><td>${c.semester==='autumn'?'Autumn':'Spring'}</td><td class="num">${c.ects}</td><td>${{both:'Bachelor & Master',master:'Master',bachelor:'Bachelor'}[c.level]}</td><td>${esc(c.language)}</td><td><span class="badge ${st[0]}">${st[1]}</span></td><td class="clinks">${c.detailsUrl?`<a href="${esc(c.detailsUrl)}" target="_blank" rel="noopener noreferrer">Details</a>`:''}<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Overview</a></td></tr>`+
+      return `<tr class="crow${ri%2?' zebra':''}${open?' open':''}" data-code="${esc(c.code)}" tabindex="0" aria-expanded="${open}"><td data-label="Course"><b>${esc(c.title)}</b><div class="ccode">${esc(c.code)}</div></td><td data-label="Topics">${c.themes.map(t=>`<span class="tag">${esc(TOPICS[t])}</span>`).join(' ')}</td><td data-label="Semester">${c.semester==='autumn'?'Autumn':'Spring'}</td><td data-label="ECTS" class="num">${c.ects}</td><td data-label="Level">${{both:'Bachelor & Master',master:'Master',bachelor:'Bachelor'}[c.level]}</td><td data-label="Language">${esc(c.language)}</td><td data-label="Status"><span class="badge ${st[0]}">${st[1]}</span></td><td data-label="Links" class="clinks">${c.detailsUrl?`<a href="${esc(c.detailsUrl)}" target="_blank" rel="noopener noreferrer">Details</a>`:''}<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Overview</a></td></tr>`+
       (open?`<tr class="cdesc"><td colspan="8"><div class="desc"><span class="desc-lbl">Short description</span><p>${esc(c.description)}</p></div><p class="cmeta"><b>Prerequisites:</b> ${esc(c.prereq)} · <b>Teaching:</b> ${esc(c.format)} · <b>Exam:</b> ${esc(c.exam)}</p></td></tr>`:'');}).join('')
       :'<tr><td colspan="8" class="empty">No course matches your search.</td></tr>';
   }
@@ -81,5 +81,27 @@
   document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{showView(b.dataset.view);try{history.replaceState(null,'',b.dataset.view==='catalogue'?'#catalogue':location.pathname+location.search);}catch(_){}}));
   if(location.hash==='#catalogue')showView('catalogue');
   renderCatalogue();
+
+  /* ---------- mobile helpers ---------- */
+  const mq=window.matchMedia('(max-width:640px)');
+  const results=document.querySelector('section.results');
+  const jump=el('jumpBar');
+  function goResults(){results.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
+  el('jumpBtn').addEventListener('click',goResults);
+  el('editBtn').addEventListener('click',()=>el('q').scrollIntoView({behavior:'smooth',block:'start'}));
+  function updateJump(){
+    if(!mq.matches||el('view-find').hidden){jump.hidden=true;return;}
+    const top=results.getBoundingClientRect().top;
+    jump.hidden=top<window.innerHeight*0.85;
+    const n=(el('rsum').textContent.match(/^(\d+)\s+suggestion/)||[])[1];
+    el('jumpBtn').textContent=n?`See ${n} suggestion${n==='1'?'':'s'} ↓`:'See suggestions ↓';
+  }
+  window.addEventListener('scroll',updateJump,{passive:true});
+  window.addEventListener('resize',updateJump);
+  document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',()=>{if(mq.matches)setTimeout(goResults,60);}));
+  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setTimeout(updateJump,0)));
+  el('q').addEventListener('change',()=>setTimeout(updateJump,0));
+  el('list').addEventListener('click',e=>{const d=e.target.closest('.desc');if(d&&mq.matches)d.classList.toggle('open');});
+  setTimeout(updateJump,0);
   render();
 })();

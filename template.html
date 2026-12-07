@@ -40,7 +40,7 @@
       <button type="button" class="reset" id="reset">Reset preferences</button>
     </form>
     <section class="results" aria-labelledby="rtitle">
-      <div class="rhead"><div><h2 id="rtitle">Your course suggestions</h2><div class="sum" id="rsum" role="status" aria-live="polite"></div></div>
+      <div class="rhead"><div><button type="button" class="editbtn" id="editBtn">↑ Edit answers</button><h2 id="rtitle">Your course suggestions</h2><div class="sum" id="rsum" role="status" aria-live="polite"></div></div>
         <div class="order" role="group" aria-label="Result ordering"><button type="button" data-order="match">Best match</button><button type="button" data-order="semester">By semester</button></div>
       </div>
       <p class="pathnote" id="pathnote" hidden>Courses grouped by semester, then estimated difficulty. This is not a prerequisite-validated learning path.</p>
@@ -71,6 +71,7 @@
   </section>
   <footer><p class="credits">Made by <b>Inés Sierra Arias</b> (<a href="mailto:ines.sierra@mail.polimi.it">ines.sierra@mail.polimi.it</a>) and <b>Nils Carlén</b> (<a href="mailto:nilsmartin.carlen@mail.polimi.it">nilsmartin.carlen@mail.polimi.it</a>). Questions and feedback are welcome.</p>Student prototype for Creativity, Science and Innovation · Project 4, Track 3. Not an official Politecnico di Milano service. Suggestions do not establish eligibility or guarantee learning outcomes.</footer>
 </main>
+<div class="jumpbar" id="jumpBar" hidden><button type="button" id="jumpBtn">See suggestions ↓</button></div>
 <noscript><p>This course matcher needs JavaScript enabled. The course catalogue is also provided separately as JSON.</p></noscript>
 <script id="data" type="application/json">%%COURSES%%</script>
 <script>%%ENGINE%%</script>
